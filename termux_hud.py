@@ -349,6 +349,18 @@ def handle_m28_http_get(path: str):
             "av_video_queued": len(router.video_queue),
             "barge_in_count": router.barge_in_count,
         }).encode("utf-8")
+    if parsed.path == "/api/v42/bench":
+        from core.m42_embodied_agency_bench import EmbodiedAgencyBenchmark
+        return 200, "application/json", json.dumps(
+            EmbodiedAgencyBenchmark().run_full_battery()
+        ).encode("utf-8")
+    if parsed.path == "/api/v42/autobiography":
+        from core.m42_autobiographical_calibration import AutobiographicalCalibrationAuditor
+        aud = getattr(sys_inst, "m42_calibration", None)
+        if aud is None:
+            aud = AutobiographicalCalibrationAuditor()
+            sys_inst.m42_calibration = aud
+        return 200, "application/json", json.dumps(aud.summarize_autobiography()).encode("utf-8")
     if parsed.path == "/api/v40/journal":
         from core.m40_continuity_journal import ContinuitySelfJournal
         journal = getattr(sys_inst, "m40_journal", None)
@@ -559,6 +571,25 @@ class Handler(BaseHTTPRequestHandler):
                 sys_inst.m36_av_router = router
             flushed = router.trigger_barge_in()
             return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v42/body-schema":
+            from core.m42_embodied_proprioception import EmbodiedProprioceptionEngine
+            body_eng = getattr(sys_inst, "m42_body_engine", None)
+            if body_eng is None:
+                body_eng = EmbodiedProprioceptionEngine(
+                    watchdog=getattr(sys_inst, "m37_watchdog", None),
+                    journal=getattr(sys_inst, "m40_journal", None),
+                )
+                sys_inst.m42_body_engine = body_eng
+            res = body_eng.sense_body(
+                ax=float(payload.get("ax", 0.0)),
+                ay=float(payload.get("ay", 0.0)),
+                az=float(payload.get("az", 9.80665)),
+                temp_c=float(payload.get("temp_c", 30.0)),
+                battery_pct=float(payload.get("battery_pct", 90.0)),
+                requested_duty=float(payload.get("requested_duty", 0.0)),
+                actual_duty=float(payload.get("actual_duty", 0.0)),
+            )
+            return self._send(200, res)
         if self.path == "/api/v40/stream":
             from core.m40_autonomous_stream import AutonomousCognitiveStream
             stream = getattr(sys_inst, "m40_stream", None)
