@@ -118,7 +118,7 @@ def verify_ast_safety(code: str) -> None:
         raise SecurityError(str(exc)) from exc
 
 
-def execute_forged_tool(code: str, func_name: str = "run", payload: dict = None, timeout_s: float = 2.5) -> dict:
+def execute_forged_tool(code: str, func_name: str = "run", payload: dict = None, timeout_s: float = 6.0) -> dict:
     verify_ast_safety(code)
     ctx = _v6_mp.get_context("spawn")
     parent_conn, child_conn = ctx.Pipe(duplex=False)

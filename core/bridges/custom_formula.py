@@ -8,8 +8,8 @@ class AllostaticWaveKernel:
         self.prev_t = time.time()
         self.prev_temp = None
 
-    def evaluate(self, pct: float, temp: float, plugged: bool) -> dict:
-        now = time.time()
+    def evaluate(self, pct: float, temp: float, plugged: bool, now: float | None = None) -> dict:
+        now = time.time() if now is None else float(now)
         dt = max(1e-3, now - self.prev_t)
         dtemp = 0.0 if self.prev_temp is None else (temp - self.prev_temp) / dt
         self.prev_t, self.prev_temp = now, temp
@@ -17,7 +17,7 @@ class AllostaticWaveKernel:
         T = max(0.0, min(1.0, (temp - 25.0) / 25.0))
         self.fatigue = self.fatigue * math.exp(-self.lam * dt) + ((1.0 - B)**2 + max(0.0, dtemp)) * min(dt, 5.0) * 0.05
         omega = 2.0 * math.pi / 5400.0
-        A = max(0.05, min(2.0, 0.5 + 0.35 * math.sin(omega * now) - 0.6 * dtemp))
+        A = max(0.05, min(2.0, 0.65 + 0.35 * math.sin(omega * now) - 0.6 * dtemp))
         gain = A * math.exp(1.0 - A)
         psi = gain * math.cos(0.5 * math.pi * T) - self.alpha * self.fatigue + (self.beta * math.sin(0.5 * omega * now)**2 if plugged else 0.0)
         if plugged and psi < 0.30: self.fatigue *= 0.5
