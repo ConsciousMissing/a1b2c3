@@ -349,6 +349,30 @@ def handle_m28_http_get(path: str):
             "av_video_queued": len(router.video_queue),
             "barge_in_count": router.barge_in_count,
         }).encode("utf-8")
+    if parsed.path == "/api/v43/live-body":
+        from core.m43_live_hardware_bridge import LiveHardwareProprioceptionBridge
+        from core.m42_embodied_proprioception import EmbodiedProprioceptionEngine
+        body_eng = getattr(sys_inst, "m42_body_engine", None)
+        if body_eng is None:
+            body_eng = EmbodiedProprioceptionEngine(
+                watchdog=getattr(sys_inst, "m37_watchdog", None),
+                journal=getattr(sys_inst, "m40_journal", None),
+            )
+            sys_inst.m42_body_engine = body_eng
+        bridge = LiveHardwareProprioceptionBridge(body_engine=body_eng)
+        return 200, "application/json", json.dumps(bridge.poll_live_body()).encode("utf-8")
+    if parsed.path == "/api/v43/live-body":
+        from core.m43_live_hardware_bridge import LiveHardwareProprioceptionBridge
+        from core.m42_embodied_proprioception import EmbodiedProprioceptionEngine
+        body_eng = getattr(sys_inst, "m42_body_engine", None)
+        if body_eng is None:
+            body_eng = EmbodiedProprioceptionEngine(
+                watchdog=getattr(sys_inst, "m37_watchdog", None),
+                journal=getattr(sys_inst, "m40_journal", None),
+            )
+            sys_inst.m42_body_engine = body_eng
+        bridge = LiveHardwareProprioceptionBridge(body_engine=body_eng)
+        return 200, "application/json", json.dumps(bridge.poll_live_body()).encode("utf-8")
     if parsed.path == "/api/v42/bench":
         from core.m42_embodied_agency_bench import EmbodiedAgencyBenchmark
         return 200, "application/json", json.dumps(

@@ -7,7 +7,7 @@
 [![Android Overlay APK](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml)
 [![Verification Gate](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml)
 
-> **Status:** Experimental, source-available developer preview (`v0.42.0` / Milestones 1–42). Not a production-certified or safety-certified robotics product.
+> **Status:** Experimental, source-available developer preview (`v0.43.0` / Milestones 1–43). Not a production-certified or safety-certified robotics product.
 
 **AUREN** is a local-first, hardware-aware cognitive runtime, edge-AI control kernel, and DevSecOps security suite designed for **macOS, Linux, and Android (Termux)**. It pairs a hybrid **C++11 Neural Correlates of Consciousness (NCC) engine** with an **Autonomous Homeostatic & Teleological Core (HT-Core)**, persistent SQLite memory, and a GZip-compressed Web & Pocket HUD.
 
