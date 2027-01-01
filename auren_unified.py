@@ -1158,8 +1158,28 @@ class UnifiedAurenSystem:
             "response generator, not a signal producer or workspace arbiter. "
             "This workspace is software-level coordination, not evidence of subjective experience."
         )
+        from core.m38_third_eye_observer import ThirdEyeMetaObserver
+        from core.m38_active_inference import ActiveInferenceEngine
+        third_eye_obs = getattr(self, "m38_third_eye", None)
+        if third_eye_obs is None:
+            third_eye_obs = ThirdEyeMetaObserver()
+            self.m38_third_eye = third_eye_obs
+        third_eye_state = third_eye_obs.observe_workspace(
+            focus.get("module", "none"),
+            float(focus.get("salience", 0.5)),
+        )
+        ai_eng = getattr(self, "m38_active_inference", None)
+        if ai_eng is None:
+            ai_eng = ActiveInferenceEngine()
+            self.m38_active_inference = ai_eng
+        ai_state = ai_eng.infer_step({
+            "motion_score": float(vision_snapshot.get("motion_score") or 0.0),
+            "temp_c": float(ht_telemetry.get("temp_c", 30.0)) if isinstance(ht_telemetry, dict) else 30.0,
+        })
         workspace = {
             "focus": focus.get("module", "none"),
+            "third_eye": third_eye_state,
+            "active_inference": ai_state,
             "candidate_scores": candidate_scores,
             "semantic_memory_hits": semantic_hits,
             "cognitive_memory_hits": cognitive_hits,

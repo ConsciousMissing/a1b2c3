@@ -349,6 +349,16 @@ def handle_m28_http_get(path: str):
             "av_video_queued": len(router.video_queue),
             "barge_in_count": router.barge_in_count,
         }).encode("utf-8")
+    if parsed.path == "/api/v38/third-eye":
+        from core.m38_third_eye_observer import ThirdEyeMetaObserver
+        obs = getattr(sys_inst, "m38_third_eye", None)
+        if obs is None:
+            obs = ThirdEyeMetaObserver()
+            sys_inst.m38_third_eye = obs
+        q = parse_qs(parsed.query)
+        focus = q.get("focus", ["dialogue"])[0]
+        sal = float(q.get("salience", ["0.75"])[0])
+        return 200, "application/json", json.dumps(obs.observe_workspace(focus, sal)).encode("utf-8")
     if parsed.path == "/api/v37/metrics":
         from core.m37_telemetry_exporter import OpenMetricsTelemetryExporter
         from core.m37_sensor_fusion import SensorFusionSafetyWatchdog
@@ -524,6 +534,14 @@ class Handler(BaseHTTPRequestHandler):
                 sys_inst.m36_av_router = router
             flushed = router.trigger_barge_in()
             return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v38/active-inference":
+            from core.m38_active_inference import ActiveInferenceEngine
+            eng = getattr(sys_inst, "m38_active_inference", None)
+            if eng is None:
+                eng = ActiveInferenceEngine()
+                sys_inst.m38_active_inference = eng
+            obs = payload.get("observations") or {"temp_c": 30.0, "battery_pct": 90.0}
+            return self._send(200, eng.infer_step(obs))
         if self.path == "/api/v37/watchdog":
             from core.m37_sensor_fusion import SensorFusionSafetyWatchdog
             wd = getattr(sys_inst, "m37_watchdog", None)
