@@ -1,0 +1,24 @@
+Subject: Open-source offline robotics & edge-AI kernel running natively on Android (AUREN v0.43.0)
+
+To Whom It May Concern,
+
+I wanted to share a new open-source project I built from Dinuba, California that might be a great fit for your coverage of edge AI, local LLMs, and robotics.
+
+My name is Brandon Mark Wilson, and I'm a software engineering student at Maestro College. Today I released AUREN v0.43.0 (https://github.com) — a hybrid Python and C++11 cognitive runtime that runs completely air-gapped on both macOS and an Android phone via Termux.
+
+Instead of functioning as a stateless cloud chatbot, AUREN couples local inference to real-world hardware physics. It reads live battery, thermal, and IMU sensors on the device, clamps motor commands through deterministic E-stop safety latches, simulates future outcomes before taking action, and logs its state into a SHA-256 hash-chained SQLite journal that survives restarts.
+
+Here is the live verification output from the v0.43.0 Embodied Agency Benchmark:
+- Benchmark Score: 1.0 (5/5 probes passed)
+- Structural Consciousness Index: 0.8725
+- Live Android Hardware Source: termux_api (upright_grounded, somatic stress 0.125, sensorimotor agency 1.0)
+
+I would be glad to send over a short terminal and phone demo video or walk through how the C++11 and Python layers work together if your team is interested.
+
+Best regards,
+
+Brandon Mark Wilson
+Software Engineering Student, Maestro College
+Dinuba, CA
+GitHub: https://github.com
+Email: consciousmissin@gmail.com
