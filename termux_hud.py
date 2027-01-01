@@ -349,6 +349,14 @@ def handle_m28_http_get(path: str):
             "av_video_queued": len(router.video_queue),
             "barge_in_count": router.barge_in_count,
         }).encode("utf-8")
+    if parsed.path == "/api/v41/consolidate":
+        from core.m40_continuity_journal import ContinuitySelfJournal
+        from core.m41_dream_consolidator import DreamConsolidationEngine
+        journal = getattr(sys_inst, "m40_journal", None) or ContinuitySelfJournal()
+        entries = journal.recent_entries(limit=100)
+        return 200, "application/json", json.dumps(
+            DreamConsolidationEngine().consolidate(entries)
+        ).encode("utf-8")
     if parsed.path == "/api/v40/journal":
         from core.m40_continuity_journal import ContinuitySelfJournal
         journal = getattr(sys_inst, "m40_journal", None)
@@ -559,6 +567,11 @@ class Handler(BaseHTTPRequestHandler):
                 sys_inst.m36_av_router = router
             flushed = router.trigger_barge_in()
             return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v41/crdt-sync":
+            from core.m41_crdt_journal_sync import CRDTJournalSynchronizer
+            local_entries = payload.get("local_entries") or []
+            remote_entries = payload.get("remote_entries") or []
+            return self._send(200, CRDTJournalSynchronizer().merge_streams(local_entries, remote_entries))
         if self.path == "/api/v40/stream":
             from core.m40_autonomous_stream import AutonomousCognitiveStream
             stream = getattr(sys_inst, "m40_stream", None)
