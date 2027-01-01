@@ -1,11 +1,11 @@
 # AUREN (`ConsciousMissing/a1b2c3`)
 
-![Version](https://shields.io)
-![Python](https://shields.io)
-![C++](https://shields.io)
-![Platform](https://shields.io)
-![Local-First](https://shields.io)
-![Tests](https://shields.io)
+[![Release](https://shields.ioConsciousMissing/a1b2c3?include_prereleases&color=blue)](https://github.comConsciousMissing/a1b2c3/releases)
+[![Unified Formula & Immune CI](https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml)
+[![C++11 NCC Engine](https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml)
+[![Evolution Gate](https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml)
+[![Android Overlay APK](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml)
+[![Verification Gate](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml)
 
 > **Status:** Experimental, source-available developer preview (`v0.30.0` / Milestones 1–35). Not a production-certified or safety-certified robotics product.
 

@@ -1,0 +1,54 @@
+name: Automated Tag Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python & C++ verification gate
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3.12-venv
+          /usr/bin/python3.12 -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt -r requirements.txt
+          PATH="$GITHUB_WORKSPACE/.venv/bin:$PATH" make verify-release
+
+      - name: Set up JDK 17 & Android SDK for Overlay APK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build Android Overlay APK
+        run: |
+          cd android_overlay
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Package & Publish GitHub Release Assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release_assets
+          cp auren_ncc_engine release_assets/auren_ncc_engine-linux-x86_64
+          cp core/libauren_ncc.so release_assets/libauren_ncc-linux-x86_64.so
+          find android_overlay/app/build/outputs/apk -name "*.apk" -exec cp {} release_assets/ \;
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" release_assets/* --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" release_assets/* \
+              --title "AUREN ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
