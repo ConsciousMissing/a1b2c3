@@ -1,13 +1,13 @@
 # AUREN (`ConsciousMissing/a1b2c3`)
 
-[![Release](https://shields.io/a1b2c3?include_prereleases&color=blue)](https://github.com/a1b2c3/releases)
-[![Unified Formula & Immune CI](https://github.com/a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://github.com/a1b2c3/actions/workflows/auren_ci.yml)
-[![C++11 NCC Engine](https://github.com/a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://github.com/a1b2c3/actions/workflows/cpp_build.yml)
-[![Evolution Gate](https://github.com/a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://github.com/a1b2c3/actions/workflows/evolution_gate.yml)
-[![Android Overlay APK](https://github.com/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.com/a1b2c3/actions/workflows/android_overlay_apk.yml)
-[![Verification Gate](https://github.com/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.com/a1b2c3/actions/workflows/macos_verify.yml)
+[![Release](https://shields.ioConsciousMissing/a1b2c3?include_prereleases&color=blue)](https://github.comConsciousMissing/a1b2c3/releases)
+[![Unified Formula & Immune CI](https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml)
+[![C++11 NCC Engine](https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml)
+[![Evolution Gate](https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml)
+[![Android Overlay APK](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml)
+[![Verification Gate](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml)
 
-> **Status:** Experimental, source-available developer preview (`v0.30.0` / Milestones 1–35). Not a production-certified or safety-certified robotics product.
+> **Status:** Experimental, source-available developer preview (`v0.36.0` / Milestones 1–36). Not a production-certified or safety-certified robotics product.
 
 **AUREN** is a local-first, hardware-aware cognitive runtime, edge-AI control kernel, and DevSecOps security suite designed for **macOS, Linux, and Android (Termux)**. It pairs a hybrid **C++11 Neural Correlates of Consciousness (NCC) engine** with an **Autonomous Homeostatic & Teleological Core (HT-Core)**, persistent SQLite memory, and a GZip-compressed Web & Pocket HUD.
 
@@ -64,7 +64,7 @@ AUREN operates as a closed-loop **cybernetic agent** governed by the **Unified A
    $$F(t) = \int_0^t e^{-\lambda(t-\tau)}\left[(1 - B(\tau))^2 + \max(0, \dot{T}(\tau))\right] d\tau$$
 
 2. **Yerkes-Dodson Neuromodulatory Gain (Dopamine / Norepinephrine):**
-   $$G(A) = A \cdot e^{1-A}, \qquad A(t) = \operatorname{clip}\left(0.65 + 0.35\sin\left(\omega t - \frac{\pi}{2}\right) + \gamma\max(0, -\dot{B}(t)),\ 0.05,\ 1.85\right)$$
+   $$G(A) = A \cdot e^{1-A}, \qquad A(t) = \mathrm{clip}\left(0.65 + 0.35\sin\left(\omega t - \frac{\pi}{2}\right) + \gamma\max(0, -\dot{B}(t)),\ 0.05,\ 1.85\right)$$
 
 3. **Unified Allostatic Drive ($\Psi$ — Thermal-Quadrature Coupled):**
    $$\Psi(t) = \big(G(A) + \beta C(t)\big)\cos\left(\frac{\pi}{2}T(t)\right) - \alpha F(t)$$
