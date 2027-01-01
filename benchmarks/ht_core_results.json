@@ -1,0 +1,10 @@
+{
+  "turns_simulated": 100,
+  "static_token_budget": 102400,
+  "adaptive_token_budget": 65536,
+  "token_budget_saved_pct": 36.0,
+  "metabolic_downshifts": 58,
+  "causal_veto_accuracy_pct": 100.0,
+  "merkle_rollback_ms": 6.104,
+  "merkle_rollback_verified": true
+}

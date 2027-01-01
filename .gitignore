@@ -1,0 +1,35 @@
+# Python caches and environments
+__pycache__/
+.pytest_cache/
+.venv/
+
+*.db
+*.db-wal
+*.db-shm
+auren_memory_log.json
+*.log
+*.bak
+mlx_data/
+modules/
+dist/
+dist_apk/
+core/forged_tools/forged_*.py
+# C++11 NCC Engine
+auren_ncc_engine
+*.o
+tests/test_ncc_engine
+nano
+# Runtime logs, compiled binaries & local benchmarks
+benchmark*_report.json
+auren_env.sh
+backups/
+auren_mind.db
+
+# M28 compiled binaries
+auren_ncc_tick
+core/*.so
+
+bridges.log
+bridges.err
+consolidation_out/
+swarm_peers.json

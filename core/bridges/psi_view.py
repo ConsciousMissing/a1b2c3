@@ -1,0 +1,1 @@
+HTML = "<html><body style=background:#0b0f19;color:#e2e8f0;font-family:sans-serif;padding:20px><h2>AUREN &Psi; Wave</h2><pre id=o>...</pre><script>setInterval(async()=>{let r=await(await fetch('/api/bridges/psi')).json();o.textContent=JSON.stringify(r,null,2);},2000);</script></body></html>"

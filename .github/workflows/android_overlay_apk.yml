@@ -1,0 +1,32 @@
+name: Build Auren Android Overlay Candidate
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build debug APK candidate
+        working-directory: android_overlay
+        run: |
+          gradle wrapper --gradle-version 8.5
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "../auren-overlay-${GITHUB_REF_NAME}.apk"
+      - name: Upload non-release candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: auren-overlay-${{ github.ref_name }}
+          path: auren-overlay-${{ github.ref_name }}.apk

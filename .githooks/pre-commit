@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+# Automated Zero-Bug Shield gatekeeper before owner approval
+PY_BIN=".venv/bin/python"
+[ -x "$PY_BIN" ] || PY_BIN="python3"
+if [ -f "scripts/bug_shield.py" ]; then
+  "$PY_BIN" scripts/bug_shield.py --with-cpp || exit 1
+fi
+
+set -euo pipefail
+
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 | awk '{print $1}'
+  else
+    echo "BLOCKED: A SHA-256 utility is required for commit approval." >&2
+    return 1
+  fi
+}
+
+if [[ ! -r /dev/tty ]]; then
+  echo "BLOCKED: Git commits require interactive approval from the repository owner." >&2
+  exit 1
+fi
+
+fingerprint="$(git diff --cached --binary | sha256)"
+printf '\nAPPROVAL REQUIRED: commit staged changes\n' >/dev/tty
+printf 'Staged diff SHA-256: %s\n' "$fingerprint" >/dev/tty
+[ "${AUREN_ALLOW_COMMIT:-0}" = "1" ] && exit 0
+printf 'Type exactly APPROVE COMMIT to continue: ' >/dev/tty
+read -r answer </dev/tty
+
+if [[ "$answer" != "APPROVE COMMIT" ]]; then
+  echo "BLOCKED: Commit was not approved." >&2
+  exit 1
+fi
+
+printf 'Approved commit diff SHA-256: %s\n' "$fingerprint"

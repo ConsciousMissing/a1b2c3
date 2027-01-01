@@ -1,0 +1,41 @@
+name: Auren-Agent Google Sign-In Security Gate
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  auren-security-audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Auren-Agent Scan & Auto-Heal
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          git config user.name "Auren CI Bot"
+          git config user.email "auren-ci@https://github.com"
+          python3 agent.py . --fix
+
+      - name: Push Auto-Healed Branch (If Flaws Patched)
+        run: |
+          CURRENT_BRANCH=$(git branch --show-current)
+          if [[ "$CURRENT_BRANCH" == auren/fix-* ]]; then
+            git push origin "$CURRENT_BRANCH"
+            echo "Pushed auto-healed security patch to $CURRENT_BRANCH"
+          fi

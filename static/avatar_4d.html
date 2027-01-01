@@ -1,0 +1,144 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AUREN // 4D HOLOGRAPHIC ENTITY</title>
+<style>
+:root{--bg:#04060b;--gold:#d4af37;--cyan:#00e5ff;--teal:#00bfa5;--alert:#ff2a55}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:#e6edf3;font-family:monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1}
+.hud-top{position:fixed;top:12px;left:12px;right:12px;z-index:10;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:rgba(10,16,28,0.78);backdrop-filter:blur(10px);border:1px solid rgba(212,175,55,0.45);border-radius:14px;padding:8px 11px;pointer-events:auto}
+.title{color:var(--gold);font-weight:bold;font-size:0.86em;letter-spacing:1px}
+.sub{color:#9fb0c7;font-size:0.72em;margin-top:3px} .val{color:#ffd700;font-weight:bold}
+.speech-holo{position:fixed;bottom:82px;left:14px;right:14px;z-index:10;background:rgba(8,14,24,0.82);backdrop-filter:blur(12px);border:1px solid rgba(0,229,255,0.45);border-radius:16px;padding:10px 14px;max-height:24vh;overflow-y:auto}
+.speaker{font-size:0.72em;color:var(--cyan);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.msg{font-size:0.86em;line-height:1.42;color:#f0f6fc}
+.dock{position:fixed;bottom:14px;left:12px;right:12px;z-index:10;display:flex;gap:8px;align-items:center;background:rgba(12,19,32,0.92);border:1px solid var(--gold);border-radius:28px;padding:6px 8px 6px 14px}
+input{flex:1;background:transparent;border:none;color:#fff;font-family:monospace;font-size:0.9em;outline:none}
+.btn-mic{width:40px;height:40px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--cyan),var(--teal));color:#000;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-mic.listening{background:var(--alert);color:#fff}
+.btn-send{background:linear-gradient(135deg,var(--gold),#f5d061);color:#000;border:none;border-radius:20px;padding:9px 14px;font-weight:bold;font-family:monospace;flex-shrink:0}
+</style></head><body>
+<canvas id="holo"></canvas>
+<div class="hud-top">
+  <div class="pill"><div class="title">AUREN // 4D PROJECTION</div><div class="sub" id="stats">Ticks: 0 | Arousal: 0.20 | SAFE</div></div>
+  <div class="pill" style="text-align:right">
+    <div class="title" id="intent" style="color:var(--cyan);font-size:0.74em">4D_COHERENCE</div>
+    <div class="sub"><a href="#" onclick="showRadar=!showRadar;return false" style="color:#00bfa5;text-decoration:none">RADAR</a> | <a href="#" onclick="sendAct('PULSE');return false" style="color:var(--gold);text-decoration:none">PULSE</a> | <a href="#" onclick="sendAct('ESTOP');return false" style="color:var(--alert);text-decoration:none">E-STOP</a></div>
+  </div>
+</div>
+<div class="speech-holo">
+  <div class="speaker"><span>AUREN // LIVE VOICE &amp; THOUGHT</span><span id="colorchip" style="font-size:1.1em">&#9679;</span></div>
+  <div class="msg" id="reply">I am projected in 4D space. Tap the mic or type below to talk with me.</div>
+</div>
+<div class="dock">
+  <input id="vtxt" placeholder="Speak or ask Auren anything..." onkeydown="if(event.key==='Enter')sendVoice()"/>
+  <button class="btn-mic" id="micbtn" onclick="toggleMic()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+  <button class="btn-send" onclick="sendVoice()">SEND</button>
+</div>
+<script>
+const cvs = document.getElementById('holo'), ctx = cvs.getContext('2d');
+let live = {arousal:0.2,x:0,y:0,theta:0,pitch_deg:0,roll_deg:0,estop_active:false,tick_count:0,senses:{},profile:{},twin_path:[],twin_safe:true};
+let touchPt = {x:0.5, y:0.45}, speakingUntil = 0, lastReplyShown = "", showRadar = true;
+function resize(){ cvs.width = innerWidth * devicePixelRatio; cvs.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', resize); resize();
+
+cvs.addEventListener('pointermove', e => {
+  if(e.buttons === 0 && e.pointerType === 'mouse') return;
+  const x = Math.max(0, Math.min(1, e.clientX / innerWidth)), y = Math.max(0, Math.min(1, e.clientY / innerHeight));
+  touchPt = {x, y}; fetch(`/api/m28/touch?x=${x.toFixed(2)}&y=${y.toFixed(2)}&p=${(e.pressure||0.85).toFixed(2)}`);
+});
+async function sendAct(m){ await fetch('/api/m28/ingest?mode=' + m); }
+async function sendVoice(){
+  const el = document.getElementById('vtxt'), txt = el.value.trim(); if(!txt) return; el.value = '';
+  document.getElementById('reply').textContent = `You: "${txt}" - thinking...`;
+  const r = await fetch('/api/m28/voice?text=' + encodeURIComponent(txt)), d = await r.json();
+  if(d.reply){
+    lastReplyShown = d.reply; document.getElementById('reply').textContent = d.reply;
+    speakingUntil = Date.now() + Math.min(8000, d.reply.length * 65);
+    if('speechSynthesis' in window){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.reply); u.onend = () => speakingUntil = 0; speechSynthesis.speak(u); }
+  }
+}
+function toggleMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ document.getElementById('vtxt').focus(); return; }
+  const btn = document.getElementById('micbtn'), rec = new SR(); btn.classList.add('listening');
+  rec.onresult = e => { document.getElementById('vtxt').value = e.results[0][0].transcript; sendVoice(); };
+  rec.onend = rec.onerror = () => btn.classList.remove('listening'); rec.start();
+}
+
+function drawRadar(c1){
+  if(!showRadar) return;
+  const dpr = devicePixelRatio, rad = 42*dpr, rx = rad + 16*dpr, ry = 115*dpr;
+  ctx.save(); ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(7,12,20,0.82)'; ctx.fill();
+  ctx.strokeStyle = live.twin_safe ? '#00bfa5' : '#ff2a55'; ctx.lineWidth = 1.5*dpr; ctx.stroke();
+  const sc = rad / 2.5, px = rx + Math.max(-2.4,Math.min(2.4,live.x||0))*sc, py = ry - Math.max(-2.4,Math.min(2.4,live.y||0))*sc;
+  const path = live.twin_path || [];
+  if(path.length){ ctx.beginPath(); ctx.moveTo(px,py); path.forEach(pt => ctx.lineTo(rx+pt.x*sc, ry-pt.y*sc)); ctx.strokeStyle='#ffd700'; ctx.lineWidth=2*dpr; ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(px, py, 3.5*dpr, 0, Math.PI*2); ctx.fillStyle = c1; ctx.fill();
+  ctx.fillStyle = '#9fb0c7'; ctx.font = `${9*dpr}px monospace`; ctx.fillText('2.5m TWIN', rx - 23*dpr, ry + rad + 11*dpr);
+  ctx.restore();
+}
+const verts4D = [], edges4D = [];
+for(let i=0;i<16;i++) verts4D.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+for(let i=0;i<16;i++) for(let j=i+1;j<16;j++){ let d=i^j; if(d && !(d&(d-1))) edges4D.push([i,j]); }
+
+let t4 = 0;
+function drawProjectedAvatar(){
+  const w = cvs.width, h = cvs.height, dpr = devicePixelRatio, cx = w*0.5, baseY = h*0.65, headY = h*0.24, heartY = h*0.43;
+  ctx.clearRect(0,0,w,h);
+  const a = live.arousal || 0.2, p = live.profile || {}, speaking = Date.now() < speakingUntil;
+  t4 += (p.rotation_speed || 0.012) * (speaking ? 1.8 : 1.0);
+  const c1 = p.primary_hex || '#00e5ff', c2 = p.secondary_hex || '#00bfa5', baseW = Math.min(w, h) * 0.28;
+
+  for(let k=0;k<3;k++){
+    ctx.beginPath(); ctx.ellipse(cx, baseY + k*5*dpr, baseW*(0.75 - k*0.15), 11*dpr, 0, 0, Math.PI*2);
+    ctx.strokeStyle = k===0 ? c1 : c2; ctx.globalAlpha = 0.55 - k*0.14; ctx.lineWidth = 1.6*dpr; ctx.stroke();
+  }
+  const swayX = Math.sin(t4*1.3)*10*dpr + (touchPt.x - 0.5)*45*dpr, floatY = Math.cos(t4*1.7)*6*dpr + (touchPt.y - 0.45)*25*dpr;
+  const hx = cx + swayX*0.6, hy = headY + floatY, headR = Math.min(w, h) * 0.068;
+  ctx.globalAlpha = 0.82; ctx.beginPath(); ctx.arc(hx, hy, headR, 0, Math.PI*2); ctx.strokeStyle = c1; ctx.lineWidth = 2*dpr; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(hx, hy, headR*1.45, headR*0.42, Math.sin(t4)*0.25, 0, Math.PI*2); ctx.strokeStyle = c2; ctx.stroke();
+
+  const shY = hy + headR*1.55, shW = headR*2.5, armSwing = Math.sin(t4*1.5)*14*dpr;
+  ctx.globalAlpha = 0.58; ctx.beginPath();
+  ctx.moveTo(hx-headR*0.4,hy+headR); ctx.lineTo(cx+swayX-shW,shY); ctx.lineTo(cx+swayX*0.4-shW*0.55,baseY-14*dpr);
+  ctx.lineTo(cx+swayX*0.4+shW*0.55,baseY-14*dpr); ctx.lineTo(cx+swayX+shW,shY); ctx.lineTo(hx+headR*0.4,hy+headR);
+  ctx.moveTo(cx+swayX-shW,shY); ctx.lineTo(cx+swayX-shW*1.32, shY + headR*2.1 + armSwing);
+  ctx.moveTo(cx+swayX+shW,shY); ctx.lineTo(cx+swayX+shW*1.32, shY + headR*2.1 - armSwing);
+  ctx.strokeStyle = c1; ctx.lineWidth = 1.6*dpr; ctx.stroke();
+
+  const coreX = cx + swayX*0.85, coreY = heartY + floatY*0.7;
+  const axw = t4 + (live.pitch_deg||0)*0.03 + (touchPt.x - 0.5)*1.8, ayw = t4*0.8 + (live.roll_deg||0)*0.03 + (touchPt.y - 0.5)*1.8, azw = t4*0.6 + (live.theta||0);
+  const proj = verts4D.map(v => {
+    let [x,y,z,u] = v;
+    let nx = x*Math.cos(axw)-u*Math.sin(axw), nu = x*Math.sin(axw)+u*Math.cos(axw); x=nx; u=nu;
+    let ny = y*Math.cos(ayw)-u*Math.sin(ayw); nu = y*Math.sin(ayw)+u*Math.cos(ayw); y=ny; u=nu;
+    let nz = z*Math.cos(azw)-u*Math.sin(azw); nu = z*Math.sin(azw)+u*Math.cos(azw); z=nz; u=nu;
+    const s4 = 1.35 / Math.max(0.6, 2.6 - u*(0.6 + a*0.3));
+    const scale = Math.min(w,h)*(0.18 + a*0.06) / Math.max(1.0, 3.4 - z*s4);
+    return {px: coreX + x*s4*scale, py: coreY + y*s4*scale, u};
+  });
+  ctx.globalAlpha = 0.94;
+  edges4D.forEach(([i,j]) => {
+    ctx.beginPath(); ctx.moveTo(proj[i].px, proj[i].py); ctx.lineTo(proj[j].px, proj[j].py);
+    ctx.strokeStyle = (proj[i].u + proj[j].u) > 0 ? c1 : c2; ctx.lineWidth = (1.6 + a*1.5)*dpr; ctx.stroke();
+  });
+  drawRadar(c1);
+  requestAnimationFrame(drawProjectedAvatar);
+}
+requestAnimationFrame(drawProjectedAvatar);
+
+async function refresh(){
+  try{
+    const r = await fetch('/api/m28/state'); live = await r.json();
+    const s = live.senses || {}, p = live.profile || {};
+    document.getElementById('intent').textContent = p.intent_label || '4D_ACTIVE';
+    document.getElementById('stats').innerHTML = `Ticks: <span class="val">${live.tick_count}</span> | Arousal: <span class="val">${live.arousal.toFixed(2)}</span> | ${live.twin_safe ? 'SAFE' : 'GUARD'}`;
+    document.getElementById('colorchip').style.color = s.color || '#00e5ff';
+    if(live.auren_reply && live.auren_reply !== lastReplyShown){ lastReplyShown = live.auren_reply; document.getElementById('reply').textContent = live.auren_reply; }
+  }catch(e){}
+}
+setInterval(refresh, 450); refresh();
+</script></body></html>

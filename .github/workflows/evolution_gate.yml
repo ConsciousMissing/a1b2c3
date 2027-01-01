@@ -1,0 +1,13 @@
+name: Auren Evolution Gate
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest numpy opencv-python-headless openai SpeechRecognition fastapi uvicorn websockets aiohttp
+      - run: python -m pytest -v tests/test_evolution_gate.py
+      - run: python3 auren_unified.py --ci --no-voice --no-vision

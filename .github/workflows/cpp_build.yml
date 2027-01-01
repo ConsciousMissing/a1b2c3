@@ -1,0 +1,23 @@
+name: Build & Test C++11 NCC Engine
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test-cpp11:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SQLite3 development headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make libsqlite3-dev
+
+      - name: Compile and run C++11 unit tests
+        run: make test

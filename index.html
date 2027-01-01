@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Auren M28 — Unified Brain-Heart-Soul 8K 3D Plotter</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #030712; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-y: auto; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: auto; gap: 10px; flex-wrap: wrap; }
+  .panel { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 11px 13px; backdrop-filter: blur(8px); pointer-events: auto; width: 360px; max-width: 95vw; }
+  .title { font-size: 12px; font-weight: 700; color: #38bdf8; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .stat { font-size: 11px; color: #94a3b8; line-height: 1.45; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; background: #10b981; color: #022c22; }
+  .triad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .organ { background: rgba(30, 41, 59, 0.85); padding: 6px 8px; border-radius: 6px; font-size: 10px; border-left: 3px solid #38bdf8; }
+  .organ.heart { border-left-color: #f43f5e; }
+  .organ.soul { border-left-color: #eab308; }
+  .organ.senses { border-left-color: #10b981; }
+  #proposals { max-height: 210px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .card { background: rgba(30, 41, 59, 0.92); border-left: 3px solid #10b981; padding: 7px 8px; border-radius: 5px; font-size: 10px; }
+  .card.APPROVED_HUMAN_SIGNED { border-left-color: #38bdf8; }
+  .card.REJECTED_BY_OWNER { border-left-color: #ef4444; opacity: 0.65; }
+  .actions { margin-top: 5px; display: flex; gap: 6px; }
+  button { border: none; border-radius: 4px; padding: 3px 8px; font-size: 10px; font-weight: 700; cursor: pointer; }
+  .btn-ok { background: #10b981; color: #022c22; }
+  .btn-no { background: #ef4444; color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="hud">
+  <div class="panel">
+    <div class="title">AUREN M28 // BRAIN · HEART · SOUL · SENSES</div>
+    <div class="stat">STATE: <span id="stateBadge" class="badge">CONNECTING...</span></div>
+    <div class="stat" id="resInfo">BUFFER: INITIALIZING...</div>
+    <div class="stat" id="lastEvent">Awaiting ws://127.0.0.1:8029...</div>
+    <div class="triad-grid">
+      <div class="organ" id="brainBox"><strong>BRAIN:</strong> --</div>
+      <div class="organ heart" id="heartBox"><strong>HEART:</strong> --</div>
+      <div class="organ soul" id="soulBox"><strong>SOUL:</strong> --</div>
+      <div class="organ senses" id="sensesBox"><strong>SENSES:</strong> --</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="title">M26/M28 IMPACT CARDS (HUMAN-IN-LOOP)</div>
+    <div id="proposals"><div class="stat"></div></div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("glcanvas");
+const gl = canvas.getContext("webgl", { antialias: true });
+
+function resize8K() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 4);
+  const w = Math.min(Math.floor(window.innerWidth * dpr), 7680);
+  const h = Math.min(Math.floor(window.innerHeight * dpr), 4320);
+  canvas.width = w;
+  canvas.height = h;
+  gl.viewport(0, 0, w, h);
+  document.getElementById("resInfo").textContent = `RENDER BUFFER: ${w}x${h} (DPR ${dpr}x)`;
+}
+window.addEventListener("resize", resize8K);
+resize8K();
+
+const vsSrc = `
+  attribute vec3 aPos;
+  attribute vec3 aCol;
+  uniform float uTime;
+  uniform float uTension;
+  varying vec3 vCol;
+  void main() {
+    float wave = sin(aPos.x * 0.45 + uTime) * cos(aPos.z * 0.45 + uTime * 0.8) * (0.6 + uTension);
+    vec3 p = vec3(aPos.x, aPos.y + wave, aPos.z);
+    float angle = uTime * 0.18;
+    float rx = p.x * cos(angle) - p.z * sin(angle);
+    float rz = p.x * sin(angle) + p.z * cos(angle) - 18.0;
+    float ry = p.y - 3.2;
+    gl_Position = vec4(rx * 0.085, (ry - rz * 0.25) * 0.11, rz * 0.02, 1.0);
+    gl_PointSize = 5.0;
+    vCol = aCol + vec3(uTension * 0.35, -uTension * 0.15, 0.1);
+  }
+`;
+const fsSrc = `precision mediump float; varying vec3 vCol; void main() { gl_FragColor = vec4(vCol, 0.92); }`;
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const verts = [], cols = [], nodes = [], nodeCols = [];
+for (let x = -12; x <= 12; x += 1) {
+  for (let z = -12; z <= 12; z += 1) {
+    verts.push(x, 0, z);
+    cols.push(0.06, 0.72, 0.51);
+  }
+}
+
+const vBuf = gl.createBuffer(), cBuf = gl.createBuffer();
+const aPos = gl.getAttribLocation(prog, "aPos"), aCol = gl.getAttribLocation(prog, "aCol");
+const uTime = gl.getUniformLocation(prog, "uTime"), uTension = gl.getUniformLocation(prog, "uTension");
+let tension = 0.2, t0 = performance.now();
+
+function render(now) {
+  const t = (now - t0) * 0.001;
+  gl.clearColor(0.012, 0.027, 0.07, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(uTime, t);
+  gl.uniform1f(uTension, tension);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, vBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...verts, ...nodes]), gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(aPos);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, cBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...cols, ...nodeCols]), gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(aCol);
+
+  gl.drawArrays(gl.POINTS, 0, verts.length / 3);
+  if (nodes.length > 0) {
+    gl.drawArrays(gl.LINE_STRIP, verts.length / 3, nodes.length / 3);
+    gl.drawArrays(gl.POINTS, verts.length / 3, nodes.length / 3);
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+async function decideProposal(goalId, decision) {
+  await fetch(`/api/proposals/${goalId}/${decision}`, { method: "POST" });
+}
+
+const proto = location.protocol === "https:" ? "wss" : "ws";
+const ws = new WebSocket(`${proto}://${location.host}ws://127.0.0.1:8029`);
+ws.onopen = () => {
+  const b = document.getElementById("stateBadge");
+  b.textContent = "TRIAD ONLINE // 8028";
+  b.style.background = "#10b981";
+};
+ws.onmessage = (ev) => {
+  const data = JSON.parse(ev.data);
+  const b = document.getElementById("stateBadge");
+  b.textContent = data.status || "ACTIVE";
+  b.style.background = data.color || "#10b981";
+  tension = data.status === "SAFE_MODE" ? 1.4 : 0.25;
+  document.getElementById("lastEvent").textContent = `${data.type}: ${data.module}`;
+
+  if (data.triad) {
+    document.getElementById("brainBox").innerHTML = `<strong>BRAIN</strong><br/>Arousal: ${data.triad.brain.arousal}<br/>Focus: ${data.triad.brain.focus_target}`;
+    document.getElementById("heartBox").innerHTML = `<strong>HEART</strong><br/>Serenity: ${data.triad.heart.serenity}<br/>Empathy: ${data.triad.heart.empathy_resonance}`;
+    document.getElementById("soulBox").innerHTML = `<strong>SOUL</strong><br/>Align: ${data.triad.soul.purpose_alignment}<br/>State: ${data.triad.soul.integrity_hash}`;
+    document.getElementById("sensesBox").innerHTML = `<strong>SENSES</strong><br/>${data.triad.senses.behavioral_posture}<br/>Cadence: ${data.triad.senses.audio_cadence}`;
+  }
+
+  if (data.coords) {
+    nodes.push(data.coords.x, data.coords.y, data.coords.z);
+    nodeCols.push(...(data.status === "SAFE_MODE" ? [0.94, 0.27, 0.27] : [0.22, 0.74, 0.97]));
+    if (nodes.length > 120) { nodes.splice(0, 3); nodeCols.splice(0, 3); }
+  }
+
+  if (Array.isArray(data.proposals)) {
+    const el = document.getElementById("proposals");
+    el.innerHTML = data.proposals.map(p => {
+      const id = p.proposal_branch.replace("proposal/", "");
+      return `
+        <div class="card ${p.status}">
+          <strong>${p.proposal_branch}</strong> [${p.status}]<br/>
+          File: ${p.target_file} | ROI: ${p.roi_score}<br/>
+          SHA256: ${p.sha256_impact_hash.slice(0, 12)}...
+          <div class="actions">
+            <button class="btn-ok" onclick="decideProposal('${id}', 'approve')">Approve</button>
+            <button class="btn-no" onclick="decideProposal('${id}', 'reject')">Reject</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+};
+</script>
+
+<script>
+async function sendAction(taskId, action) {
+  await fetch("/api/action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ task_id: taskId, action })
+  });
+  syncAurenM28();
+}
+
+async function syncAurenM28() {
+  try {
+    const res = await fetch("/api/state");
+    const d = await res.json();
+
+    document.querySelectorAll("div, span, p").forEach(el => {
+      const txt = el.textContent.trim();
+      if (txt === "CONNECTING..." || txt === "HARMONIOUS" || txt === "SAFE_MODE") {
+        el.textContent = d.state;
+      } else if (txt.startsWith("Awaiting ") || txt.startsWith("LIVE LINK //")) {
+        el.textContent = "LIVE LINK // " + d.senses;
+      } else if (txt.startsWith("BRAIN:")) {
+        el.innerHTML = "<strong>BRAIN:</strong> " + d.brain;
+      } else if (txt.startsWith("HEART:")) {
+        el.innerHTML = "<strong>HEART:</strong> " + d.heart;
+      } else if (txt.startsWith("SOUL:")) {
+        el.innerHTML = "<strong>SOUL:</strong> " + d.soul;
+      } else if (txt.startsWith("SENSES:")) {
+        el.innerHTML = "<strong>SENSES:</strong> " + d.senses;
+      }
+    });
+
+    const cardHeader = Array.from(document.querySelectorAll("*")).find(
+      el => el.children.length === 0 && el.textContent.includes("M26/M28 IMPACT CARDS")
+    );
+    if (cardHeader && cardHeader.parentElement) {
+      let container = document.getElementById("auren-cards-box");
+      if (!container) {
+        container = document.createElement("div");
+        container.id = "auren-cards-box";
+        container.style.pointerEvents = "auto";
+        container.style.position = "relative";
+        container.style.zIndex = "50";
+        cardHeader.parentElement.appendChild(container);
+      }
+
+      const bulkBar = `
+        <div style="display:flex;gap:8px;margin:8px 0 6px;">
+          <button onclick="sendAction('all','approve_all')" style="flex:1;background:#065f46;color:#a7f3d0;border:1px solid #10b981;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;">Approve All</button>
+          <button onclick="sendAction('all','reject_all')" style="flex:1;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;">Reject All</button>
+        </div>
+      `;
+
+      const cardsHtml = d.proposals.length > 0 ? d.proposals.map(c => `
+        <div style="background:#0f172a;border-left:3px solid ${c.status === "APPROVED" ? "#38bdf8" : "#10b981"};padding:8px 10px;margin-top:8px;border-radius:6px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${c.title}</strong>
+            <span style="color:#94a3b8;font-size:11px;">${c.status} · ${c.occurrence_count}x</span>
+          </div>
+          <div style="color:#94a3b8;font-size:11px;margin:4px 0 6px;">${c.proposed_solution}</div>
+          <div style="display:flex;gap:8px;">
+            <button onclick="sendAction('${c.task_id}','approve')" style="background:#065f46;color:#a7f3d0;border:1px solid #10b981;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;">Approve</button>
+            <button onclick="sendAction('${c.task_id}','reject')" style="background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;">Reject</button>
+          </div>
+        </div>
+      `).join("") : `<div style="color:#64748b;font-size:11px;margin-top:6px;">All cards cleared. Watching for new insights...</div>`;
+
+      container.innerHTML = bulkBar + cardsHtml;
+    }
+  } catch (e) {}
+}
+setInterval(syncAurenM28, 2500);
+syncAurenM28();
+</script>
+<div id="auren-voice-bar" style="position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:#080e1a;border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;box-shadow:0 -4px 20px rgba(0,0,0,0.9);">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button id="mic-btn" onclick="startVoiceTalk()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">🎙️ Speak</button>
+    <button id="handsfree-btn" onclick="toggleHandsFree()" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:8px 10px;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;">🔁 Hands-Free: OFF</button>
+    <div id="voice-status" style="font-size:12px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">Tap Speak or Hands-Free...</div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11px;color:#94a3b8;">
+    <label>Speed: <span id="rate-val">1.0</span>x <input id="v-rate" type="range" min="0.7" max="1.5" step="0.05" value="1.0" oninput="saveVoicePrefs()" style="width:75px;vertical-align:middle;"></label>
+    <label>Pitch: <span id="pitch-val">1.0</span> <input id="v-pitch" type="range" min="0.7" max="1.4" step="0.05" value="1.0" oninput="saveVoicePrefs()" style="width:75px;vertical-align:middle;"></label>
+  </div>
+</div>
+<script>
+let handsFree = false;
+
+function loadVoicePrefs() {
+  const r = localStorage.getItem("auren_v_rate") || "1.0";
+  const p = localStorage.getItem("auren_v_pitch") || "1.0";
+  document.getElementById("v-rate").value = r;
+  document.getElementById("v-pitch").value = p;
+  document.getElementById("rate-val").textContent = r;
+  document.getElementById("pitch-val").textContent = p;
+}
+
+function saveVoicePrefs() {
+  const r = document.getElementById("v-rate").value;
+  const p = document.getElementById("v-pitch").value;
+  localStorage.setItem("auren_v_rate", r);
+  localStorage.setItem("auren_v_pitch", p);
+  document.getElementById("rate-val").textContent = r;
+  document.getElementById("pitch-val").textContent = p;
+}
+
+function toggleHandsFree() {
+  handsFree = !handsFree;
+  const btn = document.getElementById("handsfree-btn");
+  btn.textContent = handsFree ? "🔁 Hands-Free: ON" : "🔁 Hands-Free: OFF";
+  btn.style.background = handsFree ? "#065f46" : "#1e293b";
+  btn.style.color = handsFree ? "#a7f3d0" : "#94a3b8";
+  if (handsFree) startVoiceTalk();
+}
+
+function speakReply(text, onDone) {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = parseFloat(document.getElementById("v-rate")?.value || "1.0");
+    utter.pitch = parseFloat(document.getElementById("v-pitch")?.value || "1.0");
+    utter.onend = () => { if (onDone) onDone(); };
+    window.speechSynthesis.speak(utter);
+  } else if (onDone) {
+    onDone();
+  }
+}
+
+async function sendVoicePrompt(transcript) {
+  const statusEl = document.getElementById("voice-status");
+  statusEl.textContent = "Heard: \"" + transcript + "\" — Thinking...";
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: transcript })
+    });
+    const data = await res.json();
+    statusEl.textContent = "Auren: " + data.reply;
+    if (typeof syncAurenM28 === "function") syncAurenM28();
+    speakReply(data.reply, () => {
+      if (handsFree) setTimeout(startVoiceTalk, 450);
+    });
+  } catch (e) {
+    statusEl.textContent = "Voice link error.";
+  }
+}
+
+function startVoiceTalk() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const statusEl = document.getElementById("voice-status");
+  const btn = document.getElementById("mic-btn");
+  if (!SpeechRec) {
+    handsFree = false;
+    const fallback = prompt("Type your message for Auren to speak:");
+    if (fallback) sendVoicePrompt(fallback);
+    return;
+  }
+  const rec = new SpeechRec();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  btn.textContent = "🛑 Listening...";
+  btn.style.background = "#dc2626";
+  statusEl.textContent = "Listening...";
+
+  rec.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    sendVoicePrompt(text);
+  };
+  rec.onerror = (e) => {
+    statusEl.textContent = "Mic: " + e.error;
+    if (handsFree && e.error === "no-speech") setTimeout(startVoiceTalk, 500);
+  };
+  rec.onend = () => {
+    btn.textContent = "🎙️ Speak";
+    btn.style.background = "#0284c7";
+  };
+  rec.start();
+}
+
+document.body.style.paddingBottom = "110px";
+loadVoicePrefs();
+</script>
+</body>
