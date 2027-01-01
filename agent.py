@@ -101,7 +101,7 @@ def main():
     args = parser.parse_args()
 
     target = Path(args.target).resolve()
-    prov = resolve_llm_provider(); mode = f"{prov[2]} ({prov[0].split("/")[2]})" if prov else "OFFLINE DETERMINISTIC"
+    prov = resolve_llm_provider(); mode = f"{prov[2]} ({prov[0].split('/')[2]})" if prov else "OFFLINE DETERMINISTIC"
     print(f"=== AUREN AI AGENT INITIALIZED [Engine: {mode}] ===")
 
     if not args.watch:

@@ -6,11 +6,12 @@ LDFLAGS = -lsqlite3 -pthread
 
 all:
 	$(CXX) $(CXXFLAGS) auren_ncc_engine.cpp $(LDFLAGS) -o auren_ncc_engine
+	$(CXX) $(CXXFLAGS) -shared -fPIC auren_ncc_engine.cpp $(LDFLAGS) -o core/libauren_ncc.so
 
 test: all
 	$(CXX) $(CXXFLAGS) tests/test_ncc_engine.cpp -o tests/test_ncc_engine
 	./tests/test_ncc_engine
 
-verify-release:
+verify-release: all
 	$(if $(wildcard .venv/bin/python),.venv/bin/python,python3) -m pytest -q
 	$(MAKE) test
