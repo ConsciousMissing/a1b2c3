@@ -64,3 +64,12 @@ def test_m36_av_stream_router_barge_in_flushes_queues():
     assert router.trigger_barge_in() == 3
     assert router.barge_in_count == 1
     assert router.drain_batch() == {"audio": [], "video": []}
+
+def test_m36_termux_hud_routes():
+    import json
+    from termux_hud import render_get_response
+    status, ctype, body = render_get_response("/api/v36/status")
+    assert status == 200
+    data = json.loads(body.decode("utf-8"))
+    assert data["milestone"] == 36
+    assert "barge_in_count" in data

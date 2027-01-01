@@ -340,6 +340,15 @@ def handle_m28_http_get(path: str):
     if parsed.path == "/api/v35/hive":
         from core.m35_hive_swarm import DistributedHiveOrchestrator
         return 200, "application/json", json.dumps({"nodes": DistributedHiveOrchestrator().list_active_nodes()}).encode("utf-8")
+    if parsed.path == "/api/v36/status":
+        from core.m36_av_stream_router import LowLatencyAVStreamRouter
+        router = getattr(sys_inst, "m36_av_router", None) or LowLatencyAVStreamRouter()
+        return 200, "application/json", json.dumps({
+            "milestone": 36,
+            "av_audio_queued": len(router.audio_queue),
+            "av_video_queued": len(router.video_queue),
+            "barge_in_count": router.barge_in_count,
+        }).encode("utf-8")
     if parsed.path == "/api/v31/lease":
         from core.m31_embodiment_bridge import EmbodimentHandoffBridge
         return 200, "application/json", json.dumps(EmbodimentHandoffBridge().get_lease()).encode("utf-8")
@@ -483,6 +492,29 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/v35/hive/route":
             from core.m35_hive_swarm import DistributedHiveOrchestrator
             return self._send(200, DistributedHiveOrchestrator().route_task(str(payload.get("task_type", "voice_chat"))))
+        if self.path == "/api/v36/hil-replay":
+            from core.m36_hil_replay import HILTraceReplayEngine
+            hil = HILTraceReplayEngine(":memory:")
+            try:
+                hil.record_frame(
+                    ts=float(payload.get("ts", 1000.0)),
+                    battery_pct=float(payload.get("battery_pct", 90.0)),
+                    temp_c=float(payload.get("temp_c", 30.0)),
+                    plugged=bool(payload.get("plugged", False)),
+                    estop_engaged=bool(payload.get("estop", False)),
+                    actuator_cmd=list(payload.get("actuator_cmd", [0.2, -0.2, 0.0, 0.0])),
+                )
+                return self._send(200, hil.replay_all())
+            finally:
+                hil.close()
+        if self.path == "/api/v36/barge-in":
+            from core.m36_av_stream_router import LowLatencyAVStreamRouter
+            router = getattr(sys_inst, "m36_av_router", None)
+            if router is None:
+                router = LowLatencyAVStreamRouter()
+                sys_inst.m36_av_router = router
+            flushed = router.trigger_barge_in()
+            return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
         if self.path == "/api/v31/handoff":
             from core.m31_embodiment_bridge import EmbodimentHandoffBridge
             target_host = str(payload.get("target_host", "pocket_android"))
