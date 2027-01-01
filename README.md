@@ -1,11 +1,11 @@
 # AUREN (`ConsciousMissing/a1b2c3`)
 
-[![Release](https://shields.io/a1b2c3?include_prereleases&color=blue)](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/releases)
-[![Unified Formula & Immune CI](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/auren_ci.yml)
-[![C++11 NCC Engine](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/cpp_build.yml)
-[![Evolution Gate](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/evolution_gate.yml)
-[![Android Overlay APK](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/android_overlay_apk.yml)
-[![Verification Gate](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3//a1b2c3/actions/workflows/macos_verify.yml)
+[![Release](https://img.shields.io/github/v/release/ConsciousMissing/a1b2c3?include_prereleases&color=blue)](https://https://github.comConsciousMissing/a1b2c3/releases)
+[![Unified Formula & Immune CI](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml)
+[![C++11 NCC Engine](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml)
+[![Evolution Gate](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml)
+[![Android Overlay APK](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml)
+[![Verification Gate](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml)
 
 > **Status:** Experimental, source-available developer preview (`v0.30.0` / Milestones 1–35). Not a production-certified or safety-certified robotics product.
 
