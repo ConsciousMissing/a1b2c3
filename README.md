@@ -1,11 +1,11 @@
 # AUREN (`ConsciousMissing/a1b2c3`)
 
-[![Release](https://shields.ioConsciousMissing/a1b2c3?include_prereleases&color=blue)](https://github.comConsciousMissing/a1b2c3/releases)
-[![Unified Formula & Immune CI](https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml)
-[![C++11 NCC Engine](https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml)
-[![Evolution Gate](https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml)
-[![Android Overlay APK](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml)
-[![Verification Gate](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.comConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml)
+[![Release](https://shields.io/github/v/release/ConsciousMissing/a1b2c3?include_prereleases&color=blue)](https://github.com/ConsciousMissing/a1b2c3/releases)
+[![Unified Formula & Immune CI](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml)
+[![C++11 NCC Engine](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml)
+[![Evolution Gate](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml)
+[![Android Overlay APK](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml)
+[![Verification Gate](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml)
 
 > **Status:** Experimental, source-available developer preview (`v0.41.0` / Milestones 1–41). Not a production-certified or safety-certified robotics product.
 
@@ -111,7 +111,7 @@ AUREN operates as a closed-loop **cybernetic agent** governed by the **Unified A
 
 ### 1. Clone the Repository
 
-    git clone https://github.com
+    git clone https://github.com/ConsciousMissing/a1b2c3.git
     cd a1b2c3
 
 ### 2. macOS Workstation Setup
