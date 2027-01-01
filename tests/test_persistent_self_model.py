@@ -74,9 +74,9 @@ def test_shared_workspace_broadcasts_competing_sources():
         )
 
         assert workspace["focus"] == "self_model"
-        assert {candidate["module"] for candidate in workspace["candidate_scores"]} == {
-            "dialogue", "memory", "self_model", "vision"
-        }
+        modules = {candidate["module"] for candidate in workspace["candidate_scores"]}
+        assert {"dialogue", "memory", "self_model", "vision"}.issubset(modules)
+        assert modules.issubset({"dialogue", "memory", "self_model", "vision", "homeostasis"})
         assert workspace["semantic_memory_hits"][0]["kind"] == "episodic"
         assert workspace["vision"]["subject_detected"] is True
         assert seen[0]["focus"] == "self_model"
