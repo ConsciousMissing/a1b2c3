@@ -349,6 +349,31 @@ def handle_m28_http_get(path: str):
             "av_video_queued": len(router.video_queue),
             "barge_in_count": router.barge_in_count,
         }).encode("utf-8")
+    if parsed.path == "/api/v40/journal":
+        from core.m40_continuity_journal import ContinuitySelfJournal
+        journal = getattr(sys_inst, "m40_journal", None)
+        if journal is None:
+            journal = ContinuitySelfJournal()
+            sys_inst.m40_journal = journal
+        q = parse_qs(parsed.query)
+        limit = int(q.get("limit", ["20"])[0])
+        return 200, "application/json", json.dumps({
+            "chain": journal.verify_chain(),
+            "entries": journal.recent_entries(limit=limit),
+        }).encode("utf-8")
+    if parsed.path == "/api/v39/qualia-telemetry":
+        from core.m39_qualia_telemetry import PhenomenalStructuralAuditor
+        auditor = getattr(sys_inst, "m39_qualia_auditor", None)
+        if auditor is None:
+            auditor = PhenomenalStructuralAuditor()
+            sys_inst.m39_qualia_auditor = auditor
+        q = parse_qs(parsed.query)
+        psi = float(q.get("psi", ["0.82"])[0])
+        fe = float(q.get("free_energy", ["0.18"])[0])
+        sal = float(q.get("salience", ["0.80"])[0])
+        return 200, "application/json", json.dumps(
+            auditor.audit_state(psi=psi, free_energy=fe, workspace_salience=sal)
+        ).encode("utf-8")
     if parsed.path == "/api/v38/third-eye":
         from core.m38_third_eye_observer import ThirdEyeMetaObserver
         obs = getattr(sys_inst, "m38_third_eye", None)
@@ -534,6 +559,29 @@ class Handler(BaseHTTPRequestHandler):
                 sys_inst.m36_av_router = router
             flushed = router.trigger_barge_in()
             return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v40/stream":
+            from core.m40_autonomous_stream import AutonomousCognitiveStream
+            stream = getattr(sys_inst, "m40_stream", None)
+            if stream is None:
+                stream = AutonomousCognitiveStream()
+                sys_inst.m40_stream = stream
+            res = stream.step_tick(
+                psi=float(payload.get("psi", 0.82)),
+                free_energy=float(payload.get("free_energy", 0.18)),
+                focus_module=str(payload.get("focus_module", "self_model")),
+                workspace_salience=float(payload.get("workspace_salience", 0.80)),
+                reflection_note=str(payload.get("reflection_note", "")),
+            )
+            return self._send(200, res)
+        if self.path == "/api/v39/simulate":
+            from core.m39_counterfactual_sim import CounterfactualHorizonSimulator
+            sim = CounterfactualHorizonSimulator()
+            init_state = payload.get("initial_state") or {"temp_c": 30.0, "battery_pct": 90.0}
+            actions = payload.get("candidate_actions") or [
+                {"name": "nominal_step", "delta_temp_per_step": 0.2, "delta_battery_per_step": -0.5, "reward_per_step": 1.0}
+            ]
+            steps = int(payload.get("horizon_steps", 5))
+            return self._send(200, sim.simulate_branches(init_state, actions, horizon_steps=steps))
         if self.path == "/api/v38/active-inference":
             from core.m38_active_inference import ActiveInferenceEngine
             eng = getattr(sys_inst, "m38_active_inference", None)
