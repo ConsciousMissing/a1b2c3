@@ -4,7 +4,7 @@ To Whom It May Concern,
 
 I wanted to share a new open-source project I built from Dinuba, California that might be a great fit for your coverage of edge AI, local LLMs, and robotics.
 
-My name is Brandon Mark Wilson, and I'm a software engineering student at Maestro College. Today I released AUREN v0.43.0 (https://github.com) — a hybrid Python and C++11 cognitive runtime that runs completely air-gapped on both macOS and an Android phone via Termux.
+My name is Brandon Mark Wilson, and I'm a software engineering student at Maestro College. Today I released AUREN v0.43.0 (https://www.github.com/ConsciousMissing/a1b2c3.git) — a hybrid Python and C++11 cognitive runtime that runs completely air-gapped on both macOS and an Android phone via Termux.
 
 Instead of functioning as a stateless cloud chatbot, AUREN couples local inference to real-world hardware physics. It reads live battery, thermal, and IMU sensors on the device, clamps motor commands through deterministic E-stop safety latches, simulates future outcomes before taking action, and logs its state into a SHA-256 hash-chained SQLite journal that survives restarts.
 
