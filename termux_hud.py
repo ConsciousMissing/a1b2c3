@@ -340,6 +340,39 @@ def handle_m28_http_get(path: str):
     if parsed.path == "/api/v35/hive":
         from core.m35_hive_swarm import DistributedHiveOrchestrator
         return 200, "application/json", json.dumps({"nodes": DistributedHiveOrchestrator().list_active_nodes()}).encode("utf-8")
+    if parsed.path == "/api/v36/status":
+        from core.m36_av_stream_router import LowLatencyAVStreamRouter
+        router = getattr(sys_inst, "m36_av_router", None) or LowLatencyAVStreamRouter()
+        return 200, "application/json", json.dumps({
+            "milestone": 36,
+            "av_audio_queued": len(router.audio_queue),
+            "av_video_queued": len(router.video_queue),
+            "barge_in_count": router.barge_in_count,
+        }).encode("utf-8")
+    if parsed.path == "/api/v37/metrics":
+        from core.m37_telemetry_exporter import OpenMetricsTelemetryExporter
+        from core.m37_sensor_fusion import SensorFusionSafetyWatchdog
+        wd = getattr(sys_inst, "m37_watchdog", None) or SensorFusionSafetyWatchdog()
+        body = OpenMetricsTelemetryExporter().render_prometheus({
+            "psi": 0.82,
+            "temp_c": 30.0,
+            "battery_pct": 95.0,
+            "estop_latched": wd.estop_latched,
+            "verified_peers": 0,
+        })
+        return 200, "text/plain; version=0.0.4; charset=utf-8", body.encode("utf-8")
+    if parsed.path == "/api/v37/metrics":
+        from core.m37_telemetry_exporter import OpenMetricsTelemetryExporter
+        from core.m37_sensor_fusion import SensorFusionSafetyWatchdog
+        wd = getattr(sys_inst, "m37_watchdog", None) or SensorFusionSafetyWatchdog()
+        body = OpenMetricsTelemetryExporter().render_prometheus({
+            "psi": 0.82,
+            "temp_c": 30.0,
+            "battery_pct": 95.0,
+            "estop_latched": wd.estop_latched,
+            "verified_peers": 0,
+        })
+        return 200, "text/plain; version=0.0.4; charset=utf-8", body.encode("utf-8")
     if parsed.path == "/api/v31/lease":
         from core.m31_embodiment_bridge import EmbodimentHandoffBridge
         return 200, "application/json", json.dumps(EmbodimentHandoffBridge().get_lease()).encode("utf-8")
@@ -483,6 +516,46 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/v35/hive/route":
             from core.m35_hive_swarm import DistributedHiveOrchestrator
             return self._send(200, DistributedHiveOrchestrator().route_task(str(payload.get("task_type", "voice_chat"))))
+        if self.path == "/api/v36/barge-in":
+            from core.m36_av_stream_router import LowLatencyAVStreamRouter
+            router = getattr(sys_inst, "m36_av_router", None)
+            if router is None:
+                router = LowLatencyAVStreamRouter()
+                sys_inst.m36_av_router = router
+            flushed = router.trigger_barge_in()
+            return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v37/watchdog":
+            from core.m37_sensor_fusion import SensorFusionSafetyWatchdog
+            wd = getattr(sys_inst, "m37_watchdog", None)
+            if wd is None:
+                wd = SensorFusionSafetyWatchdog()
+                sys_inst.m37_watchdog = wd
+            if payload.get("reset"):
+                wd.reset_latch(operator_ack=bool(payload.get("operator_ack", False)))
+            res = wd.evaluate_step(
+                ax=float(payload.get("ax", 0.0)),
+                ay=float(payload.get("ay", 0.0)),
+                az=float(payload.get("az", 9.81)),
+                temp_c=float(payload.get("temp_c", 30.0)),
+                requested_duty=float(payload.get("requested_duty", 0.5)),
+            )
+            return self._send(200, res)
+        if self.path == "/api/v37/watchdog":
+            from core.m37_sensor_fusion import SensorFusionSafetyWatchdog
+            wd = getattr(sys_inst, "m37_watchdog", None)
+            if wd is None:
+                wd = SensorFusionSafetyWatchdog()
+                sys_inst.m37_watchdog = wd
+            if payload.get("reset"):
+                wd.reset_latch(operator_ack=bool(payload.get("operator_ack", False)))
+            res = wd.evaluate_step(
+                ax=float(payload.get("ax", 0.0)),
+                ay=float(payload.get("ay", 0.0)),
+                az=float(payload.get("az", 9.81)),
+                temp_c=float(payload.get("temp_c", 30.0)),
+                requested_duty=float(payload.get("requested_duty", 0.5)),
+            )
+            return self._send(200, res)
         if self.path == "/api/v31/handoff":
             from core.m31_embodiment_bridge import EmbodimentHandoffBridge
             target_host = str(payload.get("target_host", "pocket_android"))
