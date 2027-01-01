@@ -349,6 +349,18 @@ def handle_m28_http_get(path: str):
             "av_video_queued": len(router.video_queue),
             "barge_in_count": router.barge_in_count,
         }).encode("utf-8")
+    if parsed.path == "/api/v40/journal":
+        from core.m40_continuity_journal import ContinuitySelfJournal
+        journal = getattr(sys_inst, "m40_journal", None)
+        if journal is None:
+            journal = ContinuitySelfJournal()
+            sys_inst.m40_journal = journal
+        q = parse_qs(parsed.query)
+        limit = int(q.get("limit", ["20"])[0])
+        return 200, "application/json", json.dumps({
+            "chain": journal.verify_chain(),
+            "entries": journal.recent_entries(limit=limit),
+        }).encode("utf-8")
     if parsed.path == "/api/v39/qualia-telemetry":
         from core.m39_qualia_telemetry import PhenomenalStructuralAuditor
         auditor = getattr(sys_inst, "m39_qualia_auditor", None)
@@ -547,6 +559,20 @@ class Handler(BaseHTTPRequestHandler):
                 sys_inst.m36_av_router = router
             flushed = router.trigger_barge_in()
             return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v40/stream":
+            from core.m40_autonomous_stream import AutonomousCognitiveStream
+            stream = getattr(sys_inst, "m40_stream", None)
+            if stream is None:
+                stream = AutonomousCognitiveStream()
+                sys_inst.m40_stream = stream
+            res = stream.step_tick(
+                psi=float(payload.get("psi", 0.82)),
+                free_energy=float(payload.get("free_energy", 0.18)),
+                focus_module=str(payload.get("focus_module", "self_model")),
+                workspace_salience=float(payload.get("workspace_salience", 0.80)),
+                reflection_note=str(payload.get("reflection_note", "")),
+            )
+            return self._send(200, res)
         if self.path == "/api/v39/simulate":
             from core.m39_counterfactual_sim import CounterfactualHorizonSimulator
             sim = CounterfactualHorizonSimulator()

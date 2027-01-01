@@ -33,3 +33,4 @@ bridges.log
 bridges.err
 consolidation_out/
 swarm_peers.json
+data/

@@ -1176,10 +1176,38 @@ class UnifiedAurenSystem:
             "motion_score": float(vision_snapshot.get("motion_score") or 0.0),
             "temp_c": float(ht_telemetry.get("temp_c", 30.0)) if isinstance(ht_telemetry, dict) else 30.0,
         })
+        from core.m39_qualia_telemetry import PhenomenalStructuralAuditor
+        from core.m40_continuity_journal import ContinuitySelfJournal
+        qualia_aud = getattr(self, "m39_qualia_auditor", None)
+        if qualia_aud is None:
+            qualia_aud = PhenomenalStructuralAuditor()
+            self.m39_qualia_auditor = qualia_aud
+        sci_state = qualia_aud.audit_state(
+            psi=float(ht_telemetry.get("psi", 0.82)) if isinstance(ht_telemetry, dict) else 0.82,
+            free_energy=float(ai_state.get("free_energy", 0.18)),
+            workspace_salience=float(focus.get("salience", 0.75)),
+            third_eye_coherent=(len(third_eye_state.get("anomalies", [])) == 0),
+        )
+        journal = getattr(self, "m40_journal", None)
+        if journal is None:
+            journal = ContinuitySelfJournal()
+            self.m40_journal = journal
+        journal_entry = journal.log_event(
+            category="workspace_broadcast",
+            summary=f"Focus={focus.get('module', 'none')} | SCI={sci_state['structural_consciousness_index']} | FE={ai_state['free_energy']}",
+            payload={
+                "focus": focus.get("module", "none"),
+                "sci": sci_state["structural_consciousness_index"],
+                "free_energy": ai_state["free_energy"],
+                "third_eye_state": third_eye_state["self_reflective_state"],
+            },
+        )
         workspace = {
             "focus": focus.get("module", "none"),
             "third_eye": third_eye_state,
             "active_inference": ai_state,
+            "structural_consciousness": sci_state,
+            "journal_seq": journal_entry["seq"],
             "candidate_scores": candidate_scores,
             "semantic_memory_hits": semantic_hits,
             "cognitive_memory_hits": cognitive_hits,
