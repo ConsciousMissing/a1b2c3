@@ -67,8 +67,8 @@ def test_m36_av_stream_router_barge_in_flushes_queues():
 
 def test_m36_termux_hud_routes():
     import json
-    from termux_hud import render_get_response
-    status, ctype, body = render_get_response("/api/v36/status")
+    import termux_hud
+    status, ctype, body = termux_hud.handle_m28_http_get("/api/v36/status")
     assert status == 200
     data = json.loads(body.decode("utf-8"))
     assert data["milestone"] == 36
