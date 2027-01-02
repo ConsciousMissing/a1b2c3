@@ -1,11 +1,11 @@
 # AUREN (`ConsciousMissing/a1b2c3`)
 
-[![Release](https://shields.io)](https://github.com)
-[![Unified Formula & Immune CI](https://github.com)](https://github.com)
-[![C++11 NCC Engine](https://github.com)](https://github.com)
-[![Evolution Gate](https://github.com)](https://github.com)
-[![Android Overlay APK](https://github.com)](https://github.com)
-[![Verification Gate](https://github.com)](https://github.com)
+[![Release](https://img.shields.io/github/v/release/ConsciousMissing/a1b2c3?include_prereleases&color=blue)](https://github.com/ConsciousMissing/a1b2c3/releases)
+[![Unified Formula & Immune CI](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/auren_ci.yml)
+[![C++11 NCC Engine](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/cpp_build.yml)
+[![Evolution Gate](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/evolution_gate.yml)
+[![Android Overlay APK](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/android_overlay_apk.yml)
+[![Verification Gate](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml/badge.svg)](https://github.com/ConsciousMissing/a1b2c3/actions/workflows/macos_verify.yml)
 
 > **Status:** Experimental, source-available developer preview (`v0.44.0` / Milestones 1–44). Not a production-certified or safety-certified robotics product.
 
@@ -141,7 +141,7 @@ a1b2c3/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com
+git clone https://github.com/ConsciousMissing/a1b2c3.git
 cd a1b2c3
 ```
 
