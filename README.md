@@ -193,3 +193,5 @@ bash scripts/setup_android_overlay_macos.sh
 | `veto-status` / `guard-check` | Inspect active M44 autonomous guardrail state and causal risk-veto decisions |
 
 ---
+
+See [`TERMS_OF_USE.md`](TERMS_OF_USE.md) and [`LICENSE`](LICENSE) for full governance and zero-liability terms.
