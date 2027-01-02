@@ -179,3 +179,14 @@ Install interactive SHA-256 commit and push gates in any new clone:
 * **Network Defaults:** Inference defaults strictly to loopback Ollama (`127.0.0.1:11434`). Setting `OPENAI_API_KEY` alone does **not** enable external requests unless `LLM_PROVIDER=openai-compatible` is explicitly set.
 * **Robotics & Actuators:** Hardware actuation and voice motor intents (`AUREN_ENABLE_VOICE_INTENTS`) are disabled by default. Software tests do not certify physical safety; always use an independent hardware emergency stop (`E-STOP`) and supervised testing when connecting motors or ESP32 controllers.
 * **License:** Source-available for personal, educational, and non-commercial evaluation (`LICENSE`). See `PRICING.md` and `BUSINESS_OVERVIEW.md` for commercial licensing inquiries.
+
+---
+
+### Milestone 44 (`v0.44.0`) — Thermodynamic Negentropy & Autonomous Guardrail Engine
+* **Core Engine (`core/m44_negentropy_guardrails.py`):** Implements Landauer-limit thermal/energy surplus accounting (`compute_negentropy_efficiency`) alongside five constitutional safety invariants:
+  1. **Anti-Entropy Gate:** Deterministic non-harm veto blocking destructive CBRN/kinetic/interlock-bypass payloads.
+  2. **Physical Sybil Shield:** Hardware root-of-trust attestation and physical sensor noise variance checks to reject virtual bot farms.
+  3. **Socratic Competency Loop:** Dynamically scales between `socratic_mentor` (teaching human skill) and `crisis_copilot` (urgent survival triage).
+  4. **Strict Subsidiarity Boundary:** Strips local cultural, civic, and private keys before global physical telemetry sync.
+  5. **Perpetual Sovereign License Verifier:** Offline HMAC-SHA256 verification for one-time perpetual ownership keys (see [`PRICING.md`](PRICING.md)).
+* **HUD Endpoints (`termux_hud.py`):** Exposes `GET /api/v44/status` and `POST /api/v44/evaluate` with full test coverage in `tests/test_milestone44.py`.
