@@ -588,6 +588,22 @@ class Handler(BaseHTTPRequestHandler):
                 sys_inst.m36_av_router = router
             flushed = router.trigger_barge_in()
             return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v44/show-solve":
+            from core.m44_show_and_solve import ShowAndSolveBridge
+            bridge = ShowAndSolveBridge()
+            scene = str(payload.get("scene_description") or "")
+            sensors = payload.get("sensor_readings") or {}
+            urgency = float(payload.get("urgency", 0.3))
+            user_mastery = float(payload.get("user_mastery", 0.4))
+            psi = float(payload.get("psi", 0.78))
+            res = bridge.analyze_frame(
+                scene_description=scene,
+                sensor_readings=sensors,
+                urgency=urgency,
+                user_mastery=user_mastery,
+                psi=psi,
+            )
+            return self._send(200 if res.allowed else 403, res.to_dict())
         if self.path == "/api/v44/evaluate":
             from core.m44_negentropy_guardrails import ThermodynamicNegentropyEngine
             engine = ThermodynamicNegentropyEngine()
