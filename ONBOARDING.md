@@ -1,5 +1,7 @@
 # Auren macOS Workstation — Experimental Local Assistant
 
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 ## 1. System Requirements
 * macOS 13 or newer
 * Python 3.10 or newer

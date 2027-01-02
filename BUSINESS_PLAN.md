@@ -1,6 +1,6 @@
 # AUREN: Commercial Business Plan & Ecosystem Strategy
 **Author & Release Owner:** Mark Brandon Wilson (`@ConsciousMissing` | `consciousmissin@gmail.com`)  
-**Date:** December 29, 2026 | **Release Track:** Developer Preview (`v0.30.0`)
+**Date:** December 29, 2026 | **Release Track:** Developer Preview (`v0.44.0`)
 
 ---
 
@@ -27,7 +27,7 @@
 
 ## 3. Target Commercial Packaging & Pricing Model (Post-Pilot)
 
-> **Commercial Status Note:** Auren is currently in pre-launch developer preview (`v0.30.0`). The tiers below represent the planned post-pilot pricing architecture and are **not yet active public offers**. See [PRICING.md](PRICING.md) for current licensing status.
+> **Commercial Status Note:** Auren is currently in pre-launch developer preview (`v0.44.0`). The tiers below represent the planned post-pilot pricing architecture and are **not yet active public offers**. See [PRICING.md](PRICING.md) for current licensing status.
 
 | Planned Tier | Target Segment | Target Price | Included Capabilities |
 | :--- | :--- | :--- | :--- |

@@ -1,5 +1,7 @@
 # Candidate release go/no-go checklist
 
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 Use one copy of this checklist for each candidate. A blank, pending, or
 unavailable item is not a pass. Follow [RELEASE_VERIFICATION.md](RELEASE_VERIFICATION.md)
 for exact test commands and failure handling.

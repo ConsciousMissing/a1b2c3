@@ -1,4 +1,4 @@
-# Auren (v0.30.0) — Strategic Target List & Technical Due-Diligence FAQ
+# Auren (v0.44.0) — Strategic Target List & Technical Due-Diligence FAQ
 **Author & Release Owner:** Mark Brandon Wilson (`@ConsciousMissing` | `consciousmissin@gmail.com`)  
 **Date:** December 29, 2026 | **Location:** Sacramento / Northern California, USA
 
@@ -39,4 +39,4 @@
 **Answer:** The core architecture (`M1–M30`) is authored by Mark Brandon Wilson under a source-available license permitting non-commercial evaluation while reserving commercial, OEM, and redistribution rights. Prior to closing any commercial license or IP acquisition, we provide a full third-party dependency manifest confirming clean separation from open-weight models (`Llama 3.2`, `Qwen 2.5 Coder`, `Nomic Embed`) and local runtimes.
 
 ### Q5: "What are the immediate next milestones with capital or a strategic partner?"
-**Answer:** Core R&D and unit/benchmark verification (`v0.30.0`) are complete. Resources go directly toward: (1) multi-device hardware-in-the-loop endurance trials across ARM/robotics boards, (2) 2–3 scoped design-partner pilots with edge-hardware or DevSecOps teams, and (3) commercial packaging and compliance certification.
+**Answer:** Core R&D and unit/benchmark verification (`v0.44.0`) are complete. Resources go directly toward: (1) multi-device hardware-in-the-loop endurance trials across ARM/robotics boards, (2) 2–3 scoped design-partner pilots with edge-hardware or DevSecOps teams, and (3) commercial packaging and compliance certification.

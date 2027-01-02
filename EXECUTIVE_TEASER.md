@@ -1,4 +1,4 @@
-# AUREN (`v0.30.0`) — Executive Technical & IP Teaser
+# AUREN (`v0.44.0`) — Executive Technical & IP Teaser
 **Author & Release Owner:** Mark Brandon Wilson (`@ConsciousMissing` | `consciousmissin@gmail.com`)  
 **Platforms:** Android (Termux), macOS 13+, Linux | **License:** Source-Available (Commercial / OEM Rights Reserved)
 

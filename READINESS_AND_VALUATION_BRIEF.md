@@ -1,6 +1,6 @@
 # Auren: Operational Readiness & Project Valuation Brief
 **Author & Release Owner:** Mark Brandon Wilson (`@ConsciousMissing` | `consciousmissin@gmail.com`)  
-**Date:** December 29, 2026 | **Release Track:** Developer Preview (`v0.30.0` / `main`)
+**Date:** December 29, 2026 | **Release Track:** Developer Preview (`v0.44.0` / `main`)
 
 ---
 
@@ -39,7 +39,7 @@ Because Auren is currently a pre-revenue, source-available developer preview, it
 
 ---
 
-## 3. Candidate Release Checklist (`v0.30.0` / `main`)
+## 3. Candidate Release Checklist (`v0.44.0` / `main`)
 * **Candidate / Branch:** `main` (`a1b2c3-auren` modular runtime + M1–M30)
 * **Date:** December 29, 2026
 * **Release Owner:** Mark Brandon Wilson (`@ConsciousMissing`)

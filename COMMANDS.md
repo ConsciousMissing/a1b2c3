@@ -1,5 +1,7 @@
 # Auren v5.3 — Command Reference
 
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 ## macOS & Core Commands
 - Setup & runtime: `bash setup_macos_app.sh`, `python3 auren_unified.py`
 - Frontier discovery: `graph-rag QUERY`, `discover`, `evolve`, `silicon`

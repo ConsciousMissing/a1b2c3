@@ -1,4 +1,6 @@
 # AUREN: A Unified Cognitive and Homeostatic Runtime for Edge Systems
+
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
 **Architectural Methodology, Cryptographic Verification, and Allostatic Control**
 
 **Author:** Brandon Mark Wilson (`ConsciousMissing`)  
