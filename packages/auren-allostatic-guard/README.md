@@ -1,3 +1,5 @@
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 # auren-allostatic-guard
 
 Zero-dependency edge runtime middleware for local LLM agents (Ollama, llama.cpp, MLX). Provides:

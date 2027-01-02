@@ -1,3 +1,5 @@
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 FOR IMMEDIATE RELEASE  
 Final Production Release: To Be Announced (TBA)  
 Media Permission: Unrestricted Press & Editorial Distribution Granted  
