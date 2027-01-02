@@ -1,5 +1,7 @@
 # Auren Security and Privacy Notes
 
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 ## Current behavior
 
 * The default text-generation provider is Ollama at `127.0.0.1:11434`. An API key in the environment does not switch the provider.
@@ -13,3 +15,9 @@
 Do not index sensitive documents unless you understand where the configured model endpoint and local files reside. Keep `LLM_PROVIDER` unset or set to `ollama` for local inference. Do not expose HUD or bridge ports to untrusted networks.
 
 Robotics interlocks in this code are experimental software controls. Use a separate, physical emergency stop and supervised testing; no software test suite certifies safe motor operation.
+
+---
+
+## Governance & Terms of Use
+
+See [`TERMS_OF_USE.md`](TERMS_OF_USE.md) and [`LICENSE`](LICENSE) for AUREN's beneficial-intent statement, risk-only final autonomous veto policy, 100% local user sovereignty guarantees, and complete author disclaimer of liability.

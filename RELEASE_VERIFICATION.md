@@ -1,5 +1,7 @@
 # Release verification
 
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 This document defines the repeatable software gate and the separate checks
 needed before distributing a candidate. A green automated test suite verifies
 only the behavior covered by those tests; it does not certify privacy,

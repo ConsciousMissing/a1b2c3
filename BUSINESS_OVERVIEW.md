@@ -1,4 +1,4 @@
-# AUREN — Commercial & Technical Positioning (`v0.30.0`)
+# AUREN — Commercial & Technical Positioning (`v0.44.0`)
 
 ## Executive Summary
 **AUREN** is a local-first, hardware-aware cognitive runtime and edge-AI control kernel built for **Android (Termux/Kotlin)**, **macOS**, and **Linux**. Unlike cloud-dependent AI wrappers that fail offline, drain mobile batteries, and lack deterministic hardware safety, AUREN pairs a **C++11/Python telemetry kernel** with the **Unified Allostatic Drive ($\Psi$)** to self-regulate compute, memory, and physical actuation on constrained devices.

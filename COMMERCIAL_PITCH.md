@@ -1,5 +1,7 @@
 # Auren — current positioning
 
+> **Release Baseline:** `v0.44.0` (Milestones 1–44 — M44 Thermodynamic Negentropy Engine, Autonomous Guardrails & Show-and-Solve)
+
 ## Short pitch
 
 Auren is an experimental, local-first assistant for people who want to explore
