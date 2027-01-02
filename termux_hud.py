@@ -428,6 +428,27 @@ def handle_m28_http_get(path: str):
         else:
             payload = planner.sync_from_discoveries()
         return 200, "application/json", json.dumps(payload).encode("utf-8")
+    if parsed.path == "/api/v44/status":
+        from core.m44_negentropy_guardrails import ThermodynamicNegentropyEngine
+        engine = ThermodynamicNegentropyEngine()
+        energy = engine.compute_negentropy_efficiency(
+            harvested_watts=15.0,
+            compute_watts=4.5,
+            ambient_temp_c=25.0,
+            bits_erased=1_000_000,
+        )
+        return 200, "application/json", json.dumps({
+            "milestone": "M44",
+            "status": "active",
+            "guardrails": [
+                "anti_entropy_gate",
+                "physical_sybil_shield",
+                "socratic_competency_loop",
+                "strict_subsidiarity_boundary",
+                "perpetual_sovereign_license",
+            ],
+            "energy": energy,
+        }).encode("utf-8")
     if parsed.path == "/api/v29/status":
         import os, sqlite3
         w_db = os.path.expanduser("~/.auren/watcher_state.db")
@@ -567,6 +588,32 @@ class Handler(BaseHTTPRequestHandler):
                 sys_inst.m36_av_router = router
             flushed = router.trigger_barge_in()
             return self._send(200, {"flushed": flushed, "barge_in_count": router.barge_in_count})
+        if self.path == "/api/v44/show-solve":
+            from core.m44_show_and_solve import ShowAndSolveBridge
+            bridge = ShowAndSolveBridge()
+            scene = str(payload.get("scene_description") or "")
+            sensors = payload.get("sensor_readings") or {}
+            urgency = float(payload.get("urgency", 0.3))
+            user_mastery = float(payload.get("user_mastery", 0.4))
+            psi = float(payload.get("psi", 0.78))
+            res = bridge.analyze_frame(
+                scene_description=scene,
+                sensor_readings=sensors,
+                urgency=urgency,
+                user_mastery=user_mastery,
+                psi=psi,
+            )
+            return self._send(200 if res.allowed else 403, res.to_dict())
+        if self.path == "/api/v44/evaluate":
+            from core.m44_negentropy_guardrails import ThermodynamicNegentropyEngine
+            engine = ThermodynamicNegentropyEngine()
+            prompt = str(payload.get("prompt") or "")
+            urgency = float(payload.get("urgency", 0.2))
+            user_mastery = float(payload.get("user_mastery", 0.5))
+            psi = float(payload.get("psi", 0.75))
+            verdict = engine.evaluate_task(prompt, urgency=urgency, user_mastery=user_mastery, psi=psi)
+            code = 200 if verdict.allowed else 403
+            return self._send(code, verdict.to_dict())
         if self.path == "/api/v41/crdt-sync":
             from core.m41_crdt_journal_sync import CRDTJournalSynchronizer
             local_entries = payload.get("local_entries") or []
